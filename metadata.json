@@ -1,0 +1,6 @@
+{
+  "name": "MEDUCA EFL Teacher Lesson Planner",
+  "description": "An AI-powered lesson plan generator and teaching co-pilot for English as a Foreign Language (EFL) teachers in Panama, adhering to MEDUCA standards with applied educational neuroscience.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
