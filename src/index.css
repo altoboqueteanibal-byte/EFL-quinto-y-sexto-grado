@@ -1,5 +1,29 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --color-meduca-blue: #004080;
+  --color-meduca-blue-dark: #002d5a;
+  --color-meduca-blue-light: #005bb5;
+  --color-meduca-gold: #b45309;
+}
+
+@layer base {
+  html,
+  body {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: clip;
+    background-color: #f1f5f9;
+  }
+
+  html.dark,
+  html.dark body {
+    background-color: #020617;
+  }
+}
+
 @layer utilities {
   /* Hide scrollbars for clean UI */
   .no-scrollbar::-webkit-scrollbar {
@@ -21,13 +45,16 @@
     print-color-adjust: exact !important;
   }
 
-  /* Hide interactive app navigation elements on print */
+  /* Hide interactive app navigation and toolbar elements on print */
   header,
   aside,
+  nav,
   button,
   .no-print,
   .export-buttons,
-  .config-panel-container {
+  .config-panel-container,
+  input,
+  select {
     display: none !important;
   }
 
@@ -39,7 +66,9 @@
     max-width: 100% !important;
   }
 
-  .meduca-page {
+  /* Clean print layout for MEDUCA document canvas */
+  .meduca-page,
+  .printable-document {
     box-shadow: none !important;
     border: none !important;
     border-radius: 0 !important;
@@ -50,23 +79,98 @@
     color: #000000 !important;
   }
 
+  /* Ensure containers do not print dark backgrounds */
+  .bg-slate-900,
+  .bg-slate-950,
+  .bg-slate-900\/90,
+  .bg-slate-950\/80,
+  .bg-slate-950\/70,
+  .bg-slate-950\/60 {
+    background-color: #ffffff !important;
+    color: #000000 !important;
+    border-color: #94a3b8 !important;
+    box-shadow: none !important;
+  }
+
+  /* Typography color resets for high-contrast legible printing */
+  .text-slate-100,
+  .text-slate-200,
+  .text-slate-300,
+  .text-slate-400 {
+    color: #1e293b !important;
+  }
+
+  .text-cyan-300,
+  .text-cyan-400,
+  .text-cyan-500 {
+    color: #0369a1 !important;
+  }
+
+  .text-purple-300,
+  .text-purple-400 {
+    color: #581c87 !important;
+  }
+
+  /* Table styling for official MEDUCA administrative compliance */
   table {
     font-size: 10px !important;
-    border-color: #000000 !important;
+    border-collapse: collapse !important;
+    width: 100% !important;
   }
 
   th,
   td {
-    border-color: #000000 !important;
+    border: 1px solid #64748b !important;
   }
 
   th {
     background-color: #f1f5f9 !important;
-    color: #000000 !important;
+    color: #0f172a !important;
+    font-weight: bold !important;
+  }
+
+  /* Page break rules for structured printing */
+  .page-break-before {
+    page-break-before: always !important;
+    break-before: page !important;
+  }
+
+  .page-break-inside-avoid,
+  tr,
+  .printable-card,
+  .passport-card,
+  .exit-ticket-slip {
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+  }
+
+  /* Dashed scissor cutlines */
+  .print-cutline {
+    border-style: dashed !important;
+    border-color: #64748b !important;
   }
 
   @page {
     size: letter portrait;
     margin: 12mm;
+  }
+
+  @page yearly-landscape {
+    size: letter landscape;
+    margin: 7mm 9mm;
+  }
+
+  .yearly-print-canvas {
+    page: yearly-landscape;
+    font-size: 9.5px !important;
+  }
+
+  .yearly-print-canvas table {
+    font-size: 9px !important;
+  }
+
+  .yearly-print-canvas th,
+  .yearly-print-canvas td {
+    padding: 3px 6px !important;
   }
 }

@@ -1,4 +1,5 @@
-import { PlannerConfig, Scenario } from "../types";
+import { PlannerConfig, Scenario, GRADE_LABELS, GRADE_CEFR_MAP } from "../types";
+import { OFFICIAL_LESSONS_PER_THEME, getWeeklyScheduleLabel } from "../data/curriculumData";
 import { generateLessonPlan } from "../data/lessonGenerator";
 
 // Helper to trigger file download in browser
@@ -12,6 +13,27 @@ function downloadFile(content: BlobPart, filename: string, mimeType: string) {
   link.click();
   document.body.removeChild(link);
   URL.revokeObjectURL(url);
+}
+
+function getOfficialSignaturesHtml(teacherName: string): string {
+  return `
+    <table style="margin-top: 28pt; width: 100%; border-collapse: collapse; border: none;">
+      <tr>
+        <td style="border: none; text-align: center; width: 50%; vertical-align: top;">
+          <p style="margin: 0; font-size: 11pt;">_________________________________________</p>
+          <p style="margin: 2pt 0 0 0; font-weight: bold; font-size: 10pt; color: #0f172a;">${teacherName}</p>
+          <p style="margin: 1pt 0 0 0; font-size: 8.5pt; color: #64748b; text-transform: uppercase;">English Language Teacher</p>
+          <p style="margin: 4pt 0 0 0; font-size: 8.5pt; color: #475569;">Date: ________________________</p>
+        </td>
+        <td style="border: none; text-align: center; width: 50%; vertical-align: top;">
+          <p style="margin: 0; font-size: 11pt;">_________________________________________</p>
+          <p style="margin: 2pt 0 0 0; font-weight: bold; font-size: 10pt; color: #0f172a;">School Principal / Academic Coordinator</p>
+          <p style="margin: 1pt 0 0 0; font-size: 8.5pt; color: #64748b; text-transform: uppercase;">Supervision Approval & School Stamp</p>
+          <p style="margin: 4pt 0 0 0; font-size: 8.5pt; color: #475569;">Date: ________________________</p>
+        </td>
+      </tr>
+    </table>
+  `;
 }
 
 // Generate MS Word compatible HTML document
@@ -109,8 +131,9 @@ export function exportThemeOverviewToWord(
   scenario: Scenario,
   themeIndex: number
 ) {
-  const themeName = scenario.temas[themeIndex];
-  const gradeLabel = config.gradeLevel === "6th" ? "6th Grade (A2.1)" : "5th Grade (A1.3)";
+  const themeName = scenario.temas?.[themeIndex] || scenario.temas?.[0] || scenario.nombre || "Unit Theme";
+  const gradeLabel = GRADE_LABELS[config.gradeLevel] || `${config.gradeLevel} Grade`;
+  const cefr = GRADE_CEFR_MAP[config.gradeLevel] || "A1";
 
   const bodyHtml = `
     <div class="header-box">
@@ -131,7 +154,7 @@ export function exportThemeOverviewToWord(
       </tr>
       <tr>
         <td><strong>Scenario:</strong> ${scenario.id} - ${scenario.nombre}</td>
-        <td><strong>Weekly Periods / Hours:</strong> ${config.weeklyHours} Periods (Horas) / Week</td>
+        <td><strong>Weekly Schedule:</strong> ${getWeeklyScheduleLabel(config.weeklyHours)}</td>
       </tr>
       <tr>
         <td colspan="2"><strong>Target Theme:</strong> <span class="badge">${themeName}</span></td>
@@ -162,7 +185,7 @@ export function exportThemeOverviewToWord(
       </tr>
     </table>
 
-    <h2>2. 5-LESSON SEQUENCE OUTLINE (60 MIN EACH)</h2>
+    <h2>2. 5-LESSON SEQUENCE OUTLINE (FLEXIBLE MULTI-PERIOD)</h2>
     <table>
       <thead>
         <tr>
@@ -175,7 +198,7 @@ export function exportThemeOverviewToWord(
       <tbody>
         ${[1, 2, 3, 4, 5]
           .map((num) => {
-            const plan = generateLessonPlan(num, themeName, scenario);
+            const plan = generateLessonPlan(num, themeName, scenario, config.gradeLevel, OFFICIAL_LESSONS_PER_THEME, themeIndex);
             return `
             <tr>
               <td style="text-align: center; font-weight: bold;">Lesson #${num}</td>
@@ -204,6 +227,8 @@ export function exportThemeOverviewToWord(
         <td>Audio tracks, Visual flashcards, Realia, Graphic organizers, Dialogue cue cards, Student activity sheets.</td>
       </tr>
     </table>
+
+    ${getOfficialSignaturesHtml(config.teacherName)}
   `;
 
   const safeTitle = `MEDUCA_Plan_${scenario.id}_${themeName.replace(/[^a-zA-Z0-9]/g, "_")}`;
@@ -216,25 +241,25 @@ export function exportAllLessonsToWord(
   scenario: Scenario,
   themeIndex: number
 ) {
-  const themeName = scenario.temas[themeIndex];
-  const gradeLabel = config.gradeLevel === "6th" ? "6th Grade (A2.1)" : "5th Grade (A1.3)";
-  const totalLessonsCount = Math.max(1, Math.min(7, config.weeklyHours || 7));
+  const themeName = scenario.temas?.[themeIndex] || scenario.temas?.[0] || scenario.nombre || "Unit Theme";
+  const gradeLabel = GRADE_LABELS[config.gradeLevel] || `${config.gradeLevel} Grade`;
+  const totalLessonsCount = OFFICIAL_LESSONS_PER_THEME;
 
   let lessonsHtml = "";
   for (let num = 1; num <= totalLessonsCount; num++) {
-    const plan = generateLessonPlan(num, themeName, scenario);
+    const plan = generateLessonPlan(num, themeName, scenario, config.gradeLevel, totalLessonsCount, themeIndex);
     lessonsHtml += `
       <div style="page-break-before: always; margin-top: 20pt;">
-        <h2>LESSON PLAN #${num} (PERIOD ${num}): ${plan.focus.toUpperCase()}</h2>
+        <h2>LESSON PLAN #${num} (${plan.periodsRange || "2–3 períodos"}): ${plan.focus.toUpperCase()}</h2>
         <p><strong>Theme:</strong> ${themeName} | <strong>Scenario:</strong> ${scenario.id} (${scenario.nombre})</p>
         
         <table class="meta-table" style="background-color: #f8fafc; border: 1pt solid #cbd5e1; padding: 6pt;">
           <tr>
-            <td><strong>Lesson Objective:</strong> By the end of this lesson, students will be able to <em>${plan.objetivo}</em></td>
+            <td><strong>Lesson Objective:</strong> By the end of this lesson sequence, students will be able to <em>${plan.objetivo}</em></td>
           </tr>
         </table>
 
-        <h3>Six-Stage Instructional Sequence (60 Minutes)</h3>
+        <h3>Six-Stage Instructional Sequence (${plan.periodsRange || "Flexible Multi-Period"})</h3>
         <table>
           <thead>
             <tr>
@@ -281,7 +306,7 @@ export function exportAllLessonsToWord(
   const completeDocHtml = `
     <div class="header-box">
       <p style="font-size: 10pt; margin: 0; font-weight: bold;">REPUBLIC OF PANAMA • MINISTRY OF EDUCATION</p>
-      <h1>COMPLETE ${totalLessonsCount}-PERIOD UNIT INSTRUCTIONAL PACKAGE</h1>
+      <h1>COMPLETE ${totalLessonsCount}-LESSON THEME INSTRUCTIONAL PACKAGE</h1>
       <p style="color: #0284c7; font-weight: bold; margin-top: 2pt;">
         ${config.schoolName} • Grade: ${gradeLabel} • Teacher: ${config.teacherName} • ${config.weeklyHours} Periods/Week
       </p>
@@ -300,6 +325,14 @@ export function exportAllLessonsToWord(
     </table>
 
     ${lessonsHtml}
+
+    <div style="page-break-before: always; margin-top: 24pt;">
+      <h2>ADMINISTRATIVE VALIDATION & SUPERVISORY APPROVAL</h2>
+      <p style="font-size: 10pt; color: #475569; margin-bottom: 12pt;">
+        Official sign-off for the completed ${totalLessonsCount}-lesson Theme unit in compliance with MEDUCA national standards.
+      </p>
+      ${getOfficialSignaturesHtml(config.teacherName)}
+    </div>
   `;
 
   const safeTitle = `MEDUCA_CompleteUnit_5Lessons_${scenario.id}_${themeName.replace(/[^a-zA-Z0-9]/g, "_")}`;
@@ -313,9 +346,9 @@ export function exportSingleLessonToWord(
   themeIndex: number,
   lessonNum: number
 ) {
-  const themeName = scenario.temas[themeIndex];
-  const gradeLabel = config.gradeLevel === "6th" ? "6th Grade (A2.1)" : "5th Grade (A1.3)";
-  const plan = generateLessonPlan(lessonNum, themeName, scenario);
+  const themeName = scenario.temas?.[themeIndex] || scenario.temas?.[0] || scenario.nombre || "Unit Theme";
+  const gradeLabel = GRADE_LABELS[config.gradeLevel] || `${config.gradeLevel} Grade`;
+  const plan = generateLessonPlan(lessonNum, themeName, scenario, config.gradeLevel, OFFICIAL_LESSONS_PER_THEME, themeIndex);
 
   const bodyHtml = `
     <div class="header-box">
@@ -332,7 +365,7 @@ export function exportSingleLessonToWord(
     <table>
       <tr>
         <th style="width: 25%;">Target Objective</th>
-        <td>By the end of this 60-minute lesson, students will be able to: <strong>${plan.objetivo}</strong></td>
+        <td>By the end of this lesson sequence, students will be able to: <strong>${plan.objetivo}</strong></td>
       </tr>
       <tr>
         <th>Key Vocabulary</th>
@@ -344,7 +377,7 @@ export function exportSingleLessonToWord(
       </tr>
     </table>
 
-    <h2>SIX-STAGE INSTRUCTIONAL SEQUENCE (60 MINUTES)</h2>
+    <h2>SIX-STAGE INSTRUCTIONAL SEQUENCE (${plan.periodsRange || "FLEXIBLE MULTI-PERIOD"})</h2>
     <table>
       <thead>
         <tr>
@@ -385,6 +418,8 @@ export function exportSingleLessonToWord(
         <td>${plan.teacherComments}</td>
       </tr>
     </table>
+
+    ${getOfficialSignaturesHtml(config.teacherName)}
   `;
 
   const safeTitle = `MEDUCA_Lesson${lessonNum}_${scenario.id}_${themeName.replace(/[^a-zA-Z0-9]/g, "_")}`;
@@ -397,7 +432,7 @@ export function exportGradebookCsv(
   scenario: Scenario,
   themeIndex: number
 ) {
-  const themeName = scenario.temas[themeIndex];
+  const themeName = scenario.temas?.[themeIndex] || scenario.temas?.[0] || scenario.nombre || "Unit Theme";
   const headers = [
     "No",
     "Student Name",
@@ -445,8 +480,9 @@ export function exportTextPlan(
   scenario: Scenario,
   themeIndex: number
 ) {
-  const themeName = scenario.temas[themeIndex];
-  const gradeLabel = config.gradeLevel === "6th" ? "6th Grade (A2.1)" : "5th Grade (A1.3)";
+  const themeName = scenario.temas?.[themeIndex] || scenario.temas?.[0] || scenario.nombre || "Unit Theme";
+  const gradeLabel = GRADE_LABELS[config.gradeLevel] || `${config.gradeLevel} Grade`;
+  const cefr = GRADE_CEFR_MAP[config.gradeLevel] || "A1";
 
   let text = `==================================================================\n`;
   text += `REPUBLIC OF PANAMA • MINISTRY OF EDUCATION (MEDUCA)\n`;
@@ -455,8 +491,8 @@ export function exportTextPlan(
   text += `SCHOOL: ${config.schoolName}\n`;
   text += `TEACHER: ${config.teacherName}\n`;
   text += `REGION: ${config.region}\n`;
-  text += `GRADE: ${gradeLabel} | CEFR: ${config.gradeLevel === "6th" ? "A2.1" : "A1.3"}\n`;
-  text += `PERIOD: ${config.trimester} (${config.weeks}, ${config.year}) | PERIODS: ${config.weeklyHours} Periods/Week\n\n`;
+  text += `GRADE: ${gradeLabel} | CEFR: ${cefr}\n`;
+  text += `PERIOD: ${config.trimester} (${config.weeks}, ${config.year}) | SCHEDULE: ${getWeeklyScheduleLabel(config.weeklyHours)}\n\n`;
   text += `SCENARIO ${scenario.id}: ${scenario.nombre}\n`;
   text += `THEME: ${themeName}\n`;
   text += `------------------------------------------------------------------\n`;
@@ -465,14 +501,15 @@ export function exportTextPlan(
   text += `VOCABULARY: ${scenario.vocabulario}\n`;
   text += `PRONUNCIATION: ${scenario.pronunciacion}\n`;
   text += `INTEGRATED PROJECT: ${scenario.proyecto}\n\n`;
+  const totalLessonsCount = OFFICIAL_LESSONS_PER_THEME;
   text += `==================================================================\n`;
-  text += `5-LESSON INSTRUCTIONAL SEQUENCE (60 MINUTES EACH)\n`;
+  text += `${totalLessonsCount}-LESSON INSTRUCTIONAL SEQUENCE (FLEXIBLE MULTI-PERIOD)\n`;
   text += `==================================================================\n\n`;
 
-  for (let num = 1; num <= 5; num++) {
-    const plan = generateLessonPlan(num, themeName, scenario);
-    text += `LESSON #${num}: ${plan.focus.toUpperCase()}\n`;
-    text += `Objective: By the end of this lesson, students will be able to ${plan.objetivo}\n\n`;
+  for (let num = 1; num <= totalLessonsCount; num++) {
+    const plan = generateLessonPlan(num, themeName, scenario, config.gradeLevel, totalLessonsCount, themeIndex);
+    text += `LESSON #${num} (${plan.periodsRange || "2–3 períodos"}): ${plan.focus.toUpperCase()}\n`;
+    text += `Objective: By the end of this lesson sequence, students will be able to ${plan.objetivo}\n\n`;
     text += `Stages:\n`;
     plan.stages.forEach((st, i) => {
       text += `  Stage ${i + 1} (${st.duration}) - ${st.title}:\n`;
@@ -484,6 +521,14 @@ export function exportTextPlan(
     text += `  Teacher Notes: ${plan.teacherComments}\n`;
     text += `------------------------------------------------------------------\n\n`;
   }
+
+  text += `==================================================================\n`;
+  text += `ADMINISTRATIVE VALIDATION & SUPERVISORY APPROVAL\n`;
+  text += `==================================================================\n`;
+  text += `English Teacher: ${config.teacherName}\n`;
+  text += `Signature: ____________________________________   Date: ______________\n\n`;
+  text += `Principal / Supervisor: Academic Directorate\n`;
+  text += `Signature & Stamp: ____________________________   Date: ______________\n`;
 
   const filename = `MEDUCA_Plan_${scenario.id}_${themeName.replace(/[^a-zA-Z0-9]/g, "_")}.txt`;
   downloadFile(text, filename, "text/plain;charset=utf-8;");

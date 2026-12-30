@@ -1,0 +1,216 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private administrative profile and configuration for an EFL teacher.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Firebase Auth UID of the teacher",
+          "maxLength": 128
+        },
+        "email": {
+          "type": "string",
+          "description": "Teacher Google account email address",
+          "maxLength": 150
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Teacher display name",
+          "maxLength": 150
+        },
+        "photoURL": {
+          "type": "string",
+          "description": "Avatar photo URL from Google auth profile",
+          "maxLength": 500
+        },
+        "schoolName": {
+          "type": "string",
+          "description": "School / Centro Educativo in Panama",
+          "maxLength": 150
+        },
+        "teacherName": {
+          "type": "string",
+          "description": "Teacher name on lesson plan headers",
+          "maxLength": 150
+        },
+        "region": {
+          "type": "string",
+          "description": "MEDUCA Educational Region",
+          "maxLength": 100
+        },
+        "gradeLevel": {
+          "type": "string",
+          "description": "Selected grade level (pre-k, kinder, 1st to 6th)",
+          "maxLength": 20
+        },
+        "trimester": {
+          "type": "string",
+          "description": "Active school trimester",
+          "maxLength": 30
+        },
+        "weeklyHours": {
+          "type": "number",
+          "description": "Weekly teaching periods"
+        },
+        "weeks": {
+          "type": "string",
+          "description": "Selected academic weeks range",
+          "maxLength": 50
+        },
+        "year": {
+          "type": "string",
+          "description": "Academic school year",
+          "maxLength": 10
+        },
+        "dlnNotes": {
+          "type": "string",
+          "description": "Inclusive DLN / DUA classroom accommodation notes",
+          "maxLength": 2000
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "ISO timestamp or server timestamp string",
+          "maxLength": 50
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "ISO timestamp or server timestamp string",
+          "maxLength": 50
+        }
+      },
+      "required": ["id", "email", "updatedAt"]
+    },
+    "CustomScenario": {
+      "title": "CustomScenario",
+      "description": "Teacher-created customized curricular unit and lesson scenario.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique scenario ID (e.g. CS1_MY_UNIT)",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "description": "Teacher owner UID",
+          "maxLength": 128
+        },
+        "grade": {
+          "type": "string",
+          "description": "Grade level",
+          "maxLength": 20
+        },
+        "cefr": {
+          "type": "string",
+          "description": "CEFR standard band",
+          "maxLength": 20
+        },
+        "nombre": {
+          "type": "string",
+          "description": "Scenario title / name",
+          "maxLength": 200
+        },
+        "temas": {
+          "type": "array",
+          "description": "Target weekly themes for this scenario (1 to 10 items)"
+        },
+        "trimesterDefault": {
+          "type": "string",
+          "description": "Default school trimester",
+          "maxLength": 30
+        },
+        "gramatica": {
+          "type": "string",
+          "description": "Target grammar structures",
+          "maxLength": 500
+        },
+        "vocabulario": {
+          "type": "string",
+          "description": "Target vocabulary items",
+          "maxLength": 500
+        },
+        "pronunciacion": {
+          "type": "string",
+          "description": "Target phoneme focus",
+          "maxLength": 200
+        },
+        "funciones": {
+          "type": "string",
+          "description": "Communicative functions",
+          "maxLength": 300
+        },
+        "proyecto": {
+          "type": "string",
+          "description": "Culminating project title",
+          "maxLength": 300
+        },
+        "listen_std": {
+          "type": "string",
+          "description": "Optional Listening standard",
+          "maxLength": 500
+        },
+        "read_std": {
+          "type": "string",
+          "description": "Optional Reading standard",
+          "maxLength": 500
+        },
+        "speak_std": {
+          "type": "string",
+          "description": "Optional Speaking standard",
+          "maxLength": 500
+        },
+        "write_std": {
+          "type": "string",
+          "description": "Optional Writing standard",
+          "maxLength": 500
+        },
+        "med_std": {
+          "type": "string",
+          "description": "Optional Mediation standard",
+          "maxLength": 500
+        },
+        "std_codes": {
+          "type": "string",
+          "description": "Optional MEDUCA curriculum codes summary",
+          "maxLength": 300
+        },
+        "ubd": {
+          "type": "object",
+          "description": "Optional Understanding by Design (UbD) metadata"
+        },
+        "neuroscience": {
+          "type": "object",
+          "description": "Optional Educational Neuroscience & DUA metadata"
+        },
+        "isCustom": {
+          "type": "boolean",
+          "description": "Flag indicating teacher custom scenario"
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Creation timestamp",
+          "maxLength": 50
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Last modified timestamp",
+          "maxLength": 50
+        }
+      },
+      "required": ["id", "userId", "grade", "nombre", "temas"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "UserProfile",
+      "description": "Private teacher profile and MEDUCA planner configuration."
+    },
+    "/users/{userId}/customScenarios/{scenarioId}": {
+      "schema": "CustomScenario",
+      "description": "Teacher personal custom scenarios and curricular units."
+    }
+  }
+}

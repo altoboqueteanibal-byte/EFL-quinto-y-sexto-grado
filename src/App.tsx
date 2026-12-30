@@ -1,49 +1,71 @@
 import React, { useState, useEffect } from "react";
-import { PlannerConfig, Scenario, ActiveTab, GradeLevel } from "./types";
+import { motion, AnimatePresence } from "motion/react";
+import { PlannerConfig, Scenario, ActiveTab, GradeLevel, GRADE_CEFR_MAP } from "./types";
 import { escenariosData } from "./data/curriculumData";
+import { useTheme } from "./hooks/useTheme";
 import { Header } from "./components/Header";
 import { Sidebar } from "./components/Sidebar";
 import { ConfigPanel } from "./components/ConfigPanel";
 import { ThemePlanOverview } from "./components/ThemePlanOverview";
+import { YearlyProgramView } from "./components/YearlyProgramView";
 import { LessonPlanView } from "./components/LessonPlanView";
 import { AIAssistantView } from "./components/AIAssistantView";
 import { InteractiveToolkit } from "./components/InteractiveToolkit";
 import { LessonDatabaseExplorer } from "./components/LessonDatabaseExplorer";
 import { ExportModal } from "./components/ExportModal";
 import { CustomScenarioModal } from "./components/CustomScenarioModal";
-import { Sparkles, Sliders, Printer, BookOpen, Layers, Download, PlusCircle } from "lucide-react";
+import { DriveBackupModal } from "./components/DriveBackupModal";
+import { OfflineIndicator } from "./components/OfflineIndicator";
+import {
+  cleanupScenarioLocalStorage,
+  loadCustomScenariosFromLocal,
+  loadPlannerConfig,
+  savePlannerConfig,
+} from "./utils/localBackup";
+import { Sliders, Download, Edit3, HardDrive } from "lucide-react";
 
 export default function App() {
-  const [config, setConfig] = useState<PlannerConfig>({
-    schoolName: "Escuela Cerro Iglesia",
-    teacherName: "Aníbal Castillo / English Department",
-    region: "San Miguelito",
-    gradeLevel: "5th",
-    trimester: "II TRIMESTER",
-    weeklyHours: 7,
-    weeks: "Week 8 - Week 12",
-    year: "2026",
-  });
+  const { isDark, toggleTheme } = useTheme();
+  const [config, setConfig] = useState<PlannerConfig>(() => loadPlannerConfig());
 
   const [activeTab, setActiveTab] = useState<ActiveTab>("overview");
   const [showConfig, setShowConfig] = useState(true);
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [isExportModalOpen, setIsExportModalOpen] = useState(false);
-  const [isCustomModalOpen, setIsCustomModalOpen] = useState(false);
-
-  // Custom Scenarios per grade level stored in localStorage
-  const [customScenarios, setCustomScenarios] = useState<Record<GradeLevel, Scenario[]>>(() => {
+  const [isBackupModalOpen, setIsBackupModalOpen] = useState(false);
+  const [restoreVersion, setRestoreVersion] = useState(0);
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState<boolean>(() => {
     try {
-      const saved5th = localStorage.getItem("meduca_custom_5th");
-      const saved6th = localStorage.getItem("meduca_custom_6th");
-      return {
-        "5th": saved5th ? JSON.parse(saved5th) : [],
-        "6th": saved6th ? JSON.parse(saved6th) : [],
-      };
+      return localStorage.getItem("meduca_sidebar_collapsed") === "true";
     } catch {
-      return { "5th": [], "6th": [] };
+      return false;
     }
   });
+  const toggleSidebarCollapse = () => {
+    setIsSidebarCollapsed((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem("meduca_sidebar_collapsed", String(next));
+      } catch {
+        // Ignore storage errors
+      }
+      return next;
+    });
+  };
+  const handleToggleSidebar = () => {
+    if (typeof window !== "undefined" && window.innerWidth >= 1024) {
+      toggleSidebarCollapse();
+    } else {
+      setSidebarOpen((prev) => !prev);
+    }
+  };
+  const [isExportModalOpen, setIsExportModalOpen] = useState(false);
+  const [isCustomModalOpen, setIsCustomModalOpen] = useState(false);
+  const [editingCustomScenario, setEditingCustomScenario] = useState<Scenario | null>(null);
+
+  // Custom Scenarios per grade level stored in localStorage
+  const [customScenarios, setCustomScenarios] = useState<Record<GradeLevel, Scenario[]>>(() =>
+    loadCustomScenariosFromLocal()
+  );
 
   // Combine default MEDUCA scenarios with custom teacher scenarios
   const currentScenarios = [
@@ -78,7 +100,11 @@ export default function App() {
   }, [config.gradeLevel]);
 
   const handleConfigChange = (newConfig: Partial<PlannerConfig>) => {
-    setConfig((prev) => ({ ...prev, ...newConfig }));
+    setConfig((prev) => {
+      const updated = { ...prev, ...newConfig };
+      savePlannerConfig(updated);
+      return updated;
+    });
   };
 
   const handleSelectTheme = (scenario: Scenario, themeIndex: number) => {
@@ -86,35 +112,79 @@ export default function App() {
     setSelectedThemeIndex(themeIndex);
   };
 
-  const handleSaveCustomScenario = (newScenario: Scenario, grade: GradeLevel) => {
+  const handleOpenCreateCustomModal = () => {
+    setEditingCustomScenario(null);
+    setIsCustomModalOpen(true);
+  };
+
+  const handleOpenEditCustomModal = (scenario: Scenario) => {
+    setEditingCustomScenario(scenario);
+    setIsCustomModalOpen(true);
+  };
+
+  const handleSaveCustomScenario = (
+    newScenario: Scenario,
+    grade: GradeLevel,
+    originalScenario?: { id: string; grade: GradeLevel }
+  ) => {
+    const enrichedScenario: Scenario = {
+      ...newScenario,
+      id: (newScenario.id || `CS${Date.now().toString().slice(-4)}`).replace(/[^a-zA-Z0-9_-]/g, "_"),
+      grade,
+      cefr: newScenario.cefr || GRADE_CEFR_MAP[grade] || "A1",
+      trimesterDefault: newScenario.trimesterDefault || config.trimester || "I TRIMESTRE",
+      temas:
+        Array.isArray(newScenario.temas) && newScenario.temas.length > 0
+          ? newScenario.temas
+          : [newScenario.nombre || "Unit Theme"],
+      isCustom: true,
+    };
+
     setCustomScenarios((prev) => {
-      const existing = prev[grade] || [];
+      const next = { ...prev };
+
+      // Remove old copy if renamed or moved across grades
+      if (
+        originalScenario &&
+        (originalScenario.grade !== grade || originalScenario.id !== enrichedScenario.id)
+      ) {
+        const prevGradeList = next[originalScenario.grade] || [];
+        const cleanedPrev = prevGradeList.filter((s) => s.id !== originalScenario.id);
+        next[originalScenario.grade] = cleanedPrev;
+        try {
+          localStorage.setItem(`meduca_custom_${originalScenario.grade}`, JSON.stringify(cleanedPrev));
+        } catch (err) {
+          console.error("Failed to update previous grade custom scenarios", err);
+        }
+      }
+
+      const existing = next[grade] || [];
       const updated = [
-        ...existing.filter((s) => s.id !== newScenario.id),
-        newScenario,
+        ...existing.filter((s) => s.id !== enrichedScenario.id),
+        enrichedScenario,
       ];
+      next[grade] = updated;
       try {
         localStorage.setItem(`meduca_custom_${grade}`, JSON.stringify(updated));
       } catch (err) {
         console.error("Failed to save custom scenario to localStorage", err);
       }
-      return {
-        ...prev,
-        [grade]: updated,
-      };
+      return next;
     });
 
     if (config.gradeLevel === grade) {
-      setSelectedScenario(newScenario);
+      setSelectedScenario(enrichedScenario);
       setSelectedThemeIndex(0);
     } else {
-      setConfig((prev) => ({ ...prev, gradeLevel: grade }));
-      setSelectedScenario(newScenario);
+      handleConfigChange({ gradeLevel: grade });
+      setSelectedScenario(enrichedScenario);
       setSelectedThemeIndex(0);
     }
   };
 
   const handleDeleteCustomScenario = (id: string, grade: GradeLevel) => {
+    cleanupScenarioLocalStorage(grade, id);
+
     setCustomScenarios((prev) => {
       const existing = prev[grade] || [];
       const updated = existing.filter((s) => s.id !== id);
@@ -154,7 +224,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col font-sans selection:bg-cyan-500 selection:text-slate-950">
+    <div className="min-h-screen w-full max-w-full overflow-x-clip bg-slate-100 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col font-sans selection:bg-[#004080] selection:text-white transition-colors">
       {/* App Header */}
       <Header
         config={config}
@@ -163,9 +233,13 @@ export default function App() {
         setActiveTab={setActiveTab}
         onPrint={handlePrint}
         onOpenAiAssistant={() => setActiveTab("ai_assistant")}
-        onToggleSidebar={() => setSidebarOpen((prev) => !prev)}
+        onToggleSidebar={handleToggleSidebar}
+        isSidebarCollapsed={isSidebarCollapsed}
         onOpenExportModal={() => setIsExportModalOpen(true)}
-        onOpenCustomModal={() => setIsCustomModalOpen(true)}
+        onOpenCustomModal={handleOpenCreateCustomModal}
+        onOpenBackupModal={() => setIsBackupModalOpen(true)}
+        isDark={isDark}
+        onToggleTheme={toggleTheme}
       />
 
       {/* Main Layout Container */}
@@ -179,50 +253,73 @@ export default function App() {
           onSelectTheme={handleSelectTheme}
           isOpen={sidebarOpen}
           onCloseMobile={() => setSidebarOpen(false)}
-          onOpenCustomModal={() => setIsCustomModalOpen(true)}
+          isCollapsed={isSidebarCollapsed}
+          onToggleCollapse={toggleSidebarCollapse}
+          onOpenCustomModal={handleOpenCreateCustomModal}
+          onEditCustomScenario={handleOpenEditCustomModal}
           onOpenExportModal={() => setIsExportModalOpen(true)}
         />
 
         {/* Primary Content Workspace */}
-        <main className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 space-y-6">
-          <div className="max-w-6xl mx-auto space-y-6">
+        <main className="flex-1 min-w-0 overflow-y-auto p-3 sm:p-6 lg:p-8 space-y-6">
+          <div className="max-w-6xl w-full mx-auto space-y-6">
             {/* Top Collapsible School Config Bar */}
-            <div className="no-print border border-slate-800 rounded-2xl bg-slate-900/60 p-3 flex items-center justify-between gap-2 flex-wrap sm:flex-nowrap">
-              <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-xl bg-cyan-950 border border-cyan-500/30 flex items-center justify-center text-cyan-400 shrink-0">
+            <div className="no-print border border-slate-200 dark:border-slate-800 rounded-2xl bg-white dark:bg-[#0b1329] p-3.5 flex items-center justify-between gap-3 flex-wrap sm:flex-nowrap shadow-xs transition-colors">
+              <div className="flex items-center gap-3">
+                <div className="w-9 h-9 rounded-xl bg-blue-50 dark:bg-[#004080]/30 border border-blue-200 dark:border-sky-500/30 flex items-center justify-center text-[#004080] dark:text-sky-400 shrink-0">
                   <Sliders className="w-4 h-4" />
                 </div>
                 <div>
-                  <div className="flex items-center gap-2">
-                    <h2 className="text-xs font-bold text-slate-200">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <h2 className="text-xs font-bold text-slate-800 dark:text-slate-100">
                       {config.schoolName} • {config.teacherName}
                     </h2>
                     {selectedScenario.isCustom && (
-                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-950 text-purple-300 border border-purple-500/40">
-                        Custom Unit
-                      </span>
+                      <>
+                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-100 dark:bg-purple-950 text-purple-800 dark:text-purple-300 border border-purple-200 dark:border-purple-500/40">
+                          Unidad Personalizada
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => handleOpenEditCustomModal(selectedScenario)}
+                          className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-lg bg-purple-600 hover:bg-purple-500 text-white transition-colors"
+                          title="Editar esta unidad personalizada"
+                        >
+                          <Edit3 className="w-3 h-3" />
+                          <span>Editar Unidad</span>
+                        </button>
+                      </>
                     )}
                   </div>
-                  <p className="text-[11px] text-slate-400">
-                    {config.region} Region • {config.trimester} ({config.weeks})
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400 font-medium">
+                    Región {config.region} • {config.trimester} ({config.weeks}) • Año {config.year}
                   </p>
                 </div>
               </div>
 
-              <div className="flex items-center gap-2 w-full sm:w-auto justify-end">
+              <div className="flex items-center gap-2 w-full sm:w-auto justify-end flex-wrap">
+                <button
+                  type="button"
+                  onClick={() => setIsBackupModalOpen(true)}
+                  className="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/60 dark:hover:bg-emerald-900/70 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 transition-colors flex items-center gap-1.5 cursor-pointer"
+                >
+                  <HardDrive className="w-3.5 h-3.5" />
+                  <span>Respaldo Drive / Local</span>
+                </button>
+
                 <button
                   onClick={() => setIsExportModalOpen(true)}
-                  className="px-3 py-1.5 rounded-xl text-xs font-semibold bg-cyan-950 hover:bg-cyan-900 text-cyan-300 border border-cyan-500/30 transition-colors flex items-center gap-1.5"
+                  className="px-3 py-1.5 rounded-xl text-xs font-bold bg-[#004080] hover:bg-[#003366] text-white transition-colors flex items-center gap-1.5 shadow-xs cursor-pointer"
                 >
                   <Download className="w-3.5 h-3.5" />
-                  <span>Word / Excel Export</span>
+                  <span>Exportar Word / Excel</span>
                 </button>
 
                 <button
                   onClick={() => setShowConfig((prev) => !prev)}
-                  className="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition-colors"
+                  className="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 transition-colors cursor-pointer"
                 >
-                  {showConfig ? "Hide Config" : "Edit Config"}
+                  {showConfig ? "Ocultar Config" : "Editar Datos"}
                 </button>
               </div>
             </div>
@@ -234,49 +331,78 @@ export default function App() {
               </div>
             )}
 
-            {/* Main Active Tab Content View */}
-            {activeTab === "overview" && (
-              <ThemePlanOverview
-                config={config}
-                scenario={selectedScenario}
-                themeIndex={selectedThemeIndex}
-                onOpenAiCheck={() => handleOpenAiCheck("plan_compliance_check")}
-              />
-            )}
+            {/* Main Active Tab Content View with Motion Transition */}
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={`${activeTab}_${restoreVersion}`}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: 0.18 }}
+              >
+                {activeTab === "yearly" && (
+                  <YearlyProgramView
+                    config={config}
+                    scenarios={currentScenarios}
+                    onOpenThemePlan={(scenario, themeIdx) => {
+                      setSelectedScenario(scenario);
+                      setSelectedThemeIndex(themeIdx);
+                      setActiveTab("overview");
+                    }}
+                    onOpenLessonPlan={(scenario, themeIdx) => {
+                      setSelectedScenario(scenario);
+                      setSelectedThemeIndex(themeIdx);
+                      setActiveLessonNumForPlan(1);
+                      setActiveTab("lessons");
+                    }}
+                  />
+                )}
 
-            {activeTab === "lessons" && (
-              <LessonPlanView
-                config={config}
-                scenario={selectedScenario}
-                themeIndex={selectedThemeIndex}
-                initialLessonNum={activeLessonNumForPlan}
-                onOpenAiCheck={() => handleOpenAiCheck("plan_compliance_check")}
-              />
-            )}
+                {activeTab === "overview" && (
+                  <ThemePlanOverview
+                    config={config}
+                    scenario={selectedScenario}
+                    themeIndex={selectedThemeIndex}
+                    onOpenAiCheck={() => handleOpenAiCheck("plan_compliance_check")}
+                  />
+                )}
 
-            {activeTab === "database" && (
-              <LessonDatabaseExplorer
-                config={config}
-                onSelectScenarioAndTheme={handleSelectScenarioAndThemeFromDatabase}
-                customScenarios={customScenarios[config.gradeLevel] || []}
-              />
-            )}
+                {activeTab === "lessons" && (
+                  <LessonPlanView
+                    config={config}
+                    scenario={selectedScenario}
+                    themeIndex={selectedThemeIndex}
+                    initialLessonNum={activeLessonNumForPlan}
+                    onOpenAiCheck={() => handleOpenAiCheck("plan_compliance_check")}
+                  />
+                )}
 
-            {activeTab === "ai_assistant" && (
-              <AIAssistantView
-                config={config}
-                scenario={selectedScenario}
-                themeIndex={selectedThemeIndex}
-                initialAction={aiInitialAction}
-              />
-            )}
+                {activeTab === "database" && (
+                  <LessonDatabaseExplorer
+                    config={config}
+                    onSelectScenarioAndTheme={handleSelectScenarioAndThemeFromDatabase}
+                    customScenarios={customScenarios[config.gradeLevel] || []}
+                  />
+                )}
 
-            {activeTab === "toolkit" && (
-              <InteractiveToolkit
-                scenario={selectedScenario}
-                themeIndex={selectedThemeIndex}
-              />
-            )}
+                {activeTab === "ai_assistant" && (
+                  <AIAssistantView
+                    config={config}
+                    scenario={selectedScenario}
+                    themeIndex={selectedThemeIndex}
+                    initialAction={aiInitialAction}
+                  />
+                )}
+
+                {activeTab === "toolkit" && (
+                  <InteractiveToolkit
+                    config={config}
+                    scenario={selectedScenario}
+                    themeIndex={selectedThemeIndex}
+                  />
+                )}
+              </motion.div>
+            </AnimatePresence>
           </div>
         </main>
       </div>
@@ -290,15 +416,43 @@ export default function App() {
         themeIndex={selectedThemeIndex}
       />
 
-      {/* Custom Scenario & Unit Creator Modal */}
+      {/* Custom Scenario & Unit Creator / Editor Modal */}
       <CustomScenarioModal
         isOpen={isCustomModalOpen}
-        onClose={() => setIsCustomModalOpen(false)}
+        onClose={() => {
+          setIsCustomModalOpen(false);
+          setEditingCustomScenario(null);
+        }}
         onSaveScenario={handleSaveCustomScenario}
         initialGrade={config.gradeLevel}
         existingCustomScenarios={customScenarios[config.gradeLevel] || []}
+        customScenariosByGrade={customScenarios}
         onDeleteScenario={handleDeleteCustomScenario}
+        editingScenario={editingCustomScenario}
       />
+
+      {/* Local + Google Drive Backup Modal */}
+      <DriveBackupModal
+        isOpen={isBackupModalOpen}
+        onClose={() => setIsBackupModalOpen(false)}
+        config={config}
+        onRestoreComplete={({ config: restoredConfig, customScenarios: restoredCustom }) => {
+          setConfig(restoredConfig);
+          setCustomScenarios(restoredCustom);
+          const nextList = [
+            ...escenariosData[restoredConfig.gradeLevel],
+            ...(restoredCustom[restoredConfig.gradeLevel] || []),
+          ];
+          if (nextList.length > 0) {
+            setSelectedScenario(nextList[0]);
+            setSelectedThemeIndex(0);
+          }
+          setRestoreVersion((v) => v + 1);
+        }}
+      />
+
+      {/* Persistent Offline Connectivity Pill */}
+      <OfflineIndicator />
     </div>
   );
 }

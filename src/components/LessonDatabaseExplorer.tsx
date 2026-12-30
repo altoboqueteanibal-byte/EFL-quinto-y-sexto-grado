@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from "react";
-import { GradeLevel, Scenario, PlannerConfig } from "../types";
+import { GradeLevel, Scenario, PlannerConfig, GRADE_CEFR_MAP, GRADE_LABELS, ALL_GRADES, GRADE_SHORT_LABELS } from "../types";
 import { escenariosData } from "../data/curriculumData";
 import { getScenarioMaterials, detailedLessonDatabase } from "../data/lessonDatabase";
 import {
@@ -144,40 +144,34 @@ export const LessonDatabaseExplorer: React.FC<LessonDatabaseExplorerProps> = ({
               MEDUCA Authentic Lessons & Materials Hub
             </h2>
             <p className="text-xs text-slate-300 max-w-2xl mt-1">
-              Explore authentic classroom listening audio scripts, reading passages, dialogue role-plays, writing models, and project mediation guides ready for Panamanian 5th & 6th grade classrooms.
+              Explore authentic classroom listening audio scripts, reading passages, dialogue role-plays, writing models, and project mediation guides ready for Panamanian 1st through 6th grade classrooms.
             </p>
           </div>
 
-          {/* Grade Selector Toggle */}
-          <div className="flex items-center gap-2 bg-slate-900/90 p-1.5 rounded-2xl border border-slate-700/80 shrink-0">
-            <button
-              onClick={() => {
-                setSelectedGrade("5th");
-                setSelectedScenarioId(escenariosData["5th"][0].id);
-                setSelectedThemeIndex(0);
-              }}
-              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
-                selectedGrade === "5th"
-                  ? "bg-gradient-to-r from-cyan-500 to-blue-600 text-white shadow-lg shadow-cyan-500/25"
-                  : "text-slate-400 hover:text-slate-200"
-              }`}
-            >
-              5th Grade (A1.3)
-            </button>
-            <button
-              onClick={() => {
-                setSelectedGrade("6th");
-                setSelectedScenarioId(escenariosData["6th"][0].id);
-                setSelectedThemeIndex(0);
-              }}
-              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
-                selectedGrade === "6th"
-                  ? "bg-gradient-to-r from-cyan-500 to-blue-600 text-white shadow-lg shadow-cyan-500/25"
-                  : "text-slate-400 hover:text-slate-200"
-              }`}
-            >
-              6th Grade (A2.1)
-            </button>
+          {/* All-Grades Selector Toggle */}
+          <div className="flex items-center gap-1 bg-slate-900/90 p-1.5 rounded-2xl border border-slate-700/80 shrink-0 overflow-x-auto">
+            {ALL_GRADES.map((grade) => (
+              <button
+                key={grade}
+                onClick={() => {
+                  setSelectedGrade(grade);
+                  const firstScenario = escenariosData[grade]?.[0];
+                  if (firstScenario) {
+                    setSelectedScenarioId(firstScenario.id);
+                  }
+                  setSelectedThemeIndex(0);
+                }}
+                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${
+                  selectedGrade === grade
+                    ? "bg-gradient-to-r from-cyan-500 to-blue-600 text-white shadow-lg shadow-cyan-500/25"
+                    : "text-slate-400 hover:text-slate-200 hover:bg-slate-800"
+                }`}
+                title={`${GRADE_LABELS[grade]} (${GRADE_CEFR_MAP[grade]})`}
+              >
+                <span>{GRADE_SHORT_LABELS[grade]}</span>
+                <span className="hidden lg:inline ml-1 text-[10px] opacity-75">({GRADE_CEFR_MAP[grade]})</span>
+              </button>
+            ))}
           </div>
         </div>
 

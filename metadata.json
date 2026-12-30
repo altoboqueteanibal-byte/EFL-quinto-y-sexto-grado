@@ -1,6 +1,6 @@
 {
-  "name": "MEDUCA EFL Teacher Lesson Planner",
-  "description": "An AI-powered lesson plan generator and teaching co-pilot for English as a Foreign Language (EFL) teachers in Panama, adhering to MEDUCA standards with applied educational neuroscience.",
-  "requestFramePermissions": [],
+  "name": "MEDUCA EFL All-Grades Lesson Planner",
+  "description": "Unified official MEDUCA English lesson planner from Preschool to Primary (Pre-K, Kinder, 1st to 6th Grade, CEFR Pre A1.1 to A2.1) featuring Action-Oriented Approach 6-stage plans, Backward Design (UbD & GRASPS), Educational Neuroscience, Gamification Badges, and AI Co-Pilot.",
+  "requestFramePermissions": ["microphone"],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

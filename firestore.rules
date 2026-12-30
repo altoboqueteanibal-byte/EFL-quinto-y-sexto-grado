@@ -1,0 +1,113 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net: Default-deny all unexpected collections
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // Validation for UserProfile
+    function isValidUserProfile(data) {
+      return data.id is string && data.id.size() > 0 && data.id.size() <= 128 &&
+             data.email is string && data.email.size() <= 150 &&
+             (!('displayName' in data) || (data.displayName is string && data.displayName.size() <= 150)) &&
+             (!('photoURL' in data) || (data.photoURL is string && data.photoURL.size() <= 500)) &&
+             (!('schoolName' in data) || (data.schoolName is string && data.schoolName.size() <= 150)) &&
+             (!('teacherName' in data) || (data.teacherName is string && data.teacherName.size() <= 150)) &&
+             (!('region' in data) || (data.region is string && data.region.size() <= 100)) &&
+             (!('gradeLevel' in data) || (data.gradeLevel is string && data.gradeLevel.size() <= 20)) &&
+             (!('trimester' in data) || (data.trimester is string && data.trimester.size() <= 30)) &&
+             (!('weeklyHours' in data) || (data.weeklyHours is number && data.weeklyHours >= 1 && data.weeklyHours <= 20)) &&
+             (!('weeks' in data) || (data.weeks is string && data.weeks.size() <= 50)) &&
+             (!('year' in data) || (data.year is string && data.year.size() <= 10)) &&
+             (!('dlnNotes' in data) || (data.dlnNotes is string && data.dlnNotes.size() <= 2000)) &&
+             (!('createdAt' in data) || (data.createdAt is string && data.createdAt.size() <= 50)) &&
+             (!('updatedAt' in data) || (data.updatedAt is string && data.updatedAt.size() <= 50));
+    }
+
+    function isValidUbdMap(u) {
+      return u is map &&
+             u.keys().hasOnly(['bigIdea', 'essential_qs', 'transferGoal', 'grasps']) &&
+             (!('bigIdea' in u) || (u.bigIdea is string && u.bigIdea.size() <= 500)) &&
+             (!('essential_qs' in u) || (u.essential_qs is string && u.essential_qs.size() <= 500)) &&
+             (!('transferGoal' in u) || (u.transferGoal is string && u.transferGoal.size() <= 500)) &&
+             (!('grasps' in u) || (u.grasps is string && u.grasps.size() <= 600));
+    }
+
+    function isValidNeuroscienceMap(n) {
+      return n is map &&
+             n.keys().hasOnly(['dopamineHook', 'cognitiveLoadStrategy', 'brainBreak', 'affectiveFilterStrategy', 'duaAccommodations']) &&
+             (!('dopamineHook' in n) || (n.dopamineHook is string && n.dopamineHook.size() <= 500)) &&
+             (!('cognitiveLoadStrategy' in n) || (n.cognitiveLoadStrategy is string && n.cognitiveLoadStrategy.size() <= 500)) &&
+             (!('brainBreak' in n) || (n.brainBreak is string && n.brainBreak.size() <= 500)) &&
+             (!('affectiveFilterStrategy' in n) || (n.affectiveFilterStrategy is string && n.affectiveFilterStrategy.size() <= 500)) &&
+             (!('duaAccommodations' in n) || (n.duaAccommodations is string && n.duaAccommodations.size() <= 500));
+    }
+
+    // Validation for CustomScenario
+    function isValidCustomScenario(data) {
+      return data.id is string && isValidId(data.id) &&
+             data.userId is string && data.userId.size() > 0 && data.userId.size() <= 128 &&
+             data.grade is string && data.grade.size() > 0 && data.grade.size() <= 20 &&
+             data.nombre is string && data.nombre.size() > 0 && data.nombre.size() <= 200 &&
+             (!('temas' in data) || (data.temas is list && data.temas.size() > 0 && data.temas.size() <= 10 && data.temas[0] is string && data.temas[0].size() <= 200)) &&
+             (!('cefr' in data) || (data.cefr is string && data.cefr.size() <= 20)) &&
+             (!('trimesterDefault' in data) || (data.trimesterDefault is string && data.trimesterDefault.size() <= 30)) &&
+             (!('gramatica' in data) || (data.gramatica is string && data.gramatica.size() <= 500)) &&
+             (!('vocabulario' in data) || (data.vocabulario is string && data.vocabulario.size() <= 500)) &&
+             (!('pronunciacion' in data) || (data.pronunciacion is string && data.pronunciacion.size() <= 200)) &&
+             (!('funciones' in data) || (data.funciones is string && data.funciones.size() <= 300)) &&
+             (!('proyecto' in data) || (data.proyecto is string && data.proyecto.size() <= 300)) &&
+             (!('listen_std' in data) || (data.listen_std is string && data.listen_std.size() <= 500)) &&
+             (!('read_std' in data) || (data.read_std is string && data.read_std.size() <= 500)) &&
+             (!('speak_std' in data) || (data.speak_std is string && data.speak_std.size() <= 500)) &&
+             (!('write_std' in data) || (data.write_std is string && data.write_std.size() <= 500)) &&
+             (!('med_std' in data) || (data.med_std is string && data.med_std.size() <= 500)) &&
+             (!('std_codes' in data) || (data.std_codes is string && data.std_codes.size() <= 300)) &&
+             (!('ubd' in data) || isValidUbdMap(data.ubd)) &&
+             (!('neuroscience' in data) || isValidNeuroscienceMap(data.neuroscience)) &&
+             (!('isCustom' in data) || (data.isCustom is bool)) &&
+             (!('createdAt' in data) || (data.createdAt is string && data.createdAt.size() <= 50)) &&
+             (!('updatedAt' in data) || (data.updatedAt is string && data.updatedAt.size() <= 50));
+    }
+
+    // 1. Private User Profile & Planner Preferences
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      allow list: if false;
+      allow create, update: if isOwner(userId) && isValidUserProfile(incoming()) && incoming().id == userId;
+      allow delete: if isOwner(userId);
+
+      // 2. Private Teacher Custom Curricular Scenarios
+      match /customScenarios/{scenarioId} {
+        allow get: if isOwner(userId) && isValidId(scenarioId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(scenarioId) && isValidCustomScenario(incoming()) && incoming().userId == userId && incoming().id == scenarioId;
+        allow update: if isOwner(userId) && isValidId(scenarioId) && isValidCustomScenario(incoming()) && incoming().userId == userId && incoming().id == existing().id && incoming().userId == existing().userId;
+        allow delete: if isOwner(userId) && isValidId(scenarioId);
+      }
+    }
+  }
+}

@@ -38,6 +38,177 @@ export interface ScenarioMaterialsBank {
 }
 
 export const detailedLessonDatabase: Record<string, ScenarioMaterialsBank> = {
+  // Pre-Kinder PK_S1: Meeting New Friends
+  "pre-k-PK_S1": {
+    scenarioId: "PK_S1",
+    grade: "pre-k",
+    scenarioName: "Meeting New Friends",
+    theme: "Hello, Friend!",
+    listening: {
+      title: "Audio Track PK.1: The Welcome Puppet Song",
+      speakers: ["Teacher Ana", "Puppet Squeaky", "Children"],
+      lines: [
+        { speaker: "Teacher Ana", text: "Hello boys and girls! Welcome to school!" },
+        { speaker: "Puppet Squeaky", text: "Hello friends! My name is Squeaky!" },
+        { speaker: "Children", text: "Hello Squeaky! Good morning!" },
+        { speaker: "Puppet Squeaky", text: "What is your name?" },
+        { speaker: "Teacher Ana", text: "I am Teacher Ana. Let's sing our friendship song together!" },
+      ],
+      questions: [
+        { question: "What is the puppet's name?", answer: "Squeaky", options: ["Squeaky", "Tommy", "Rocky"] },
+        { question: "What greeting do the children say?", answer: "Hello", options: ["Goodbye", "Hello", "Good night"] },
+        { question: "What is the teacher's name?", answer: "Teacher Ana", options: ["Teacher Maria", "Teacher Ana", "Teacher Carlos"] },
+      ],
+      tprActions: [
+        "Wave right hand high in the air while saying 'Hello!'",
+        "Point to chest with two thumbs while saying 'My name is...'",
+        "Shake hands gently with a friend on 'Friends!'",
+      ],
+    },
+    reading: {
+      title: "Picture Walk: Welcome to Our Classroom!",
+      storyText: "Look at the colorful picture card! Squeaky the friendly monkey is holding a red apple. He waves with a big happy smile. The children sit in a circle on the soft rug. They point to their name badges with bright stickers. Squeaky says: 'Hello, friends!'",
+      comprehensionQuestions: [
+        { question: "Who is holding the red apple?", answer: "Squeaky the monkey", type: "open" },
+        { question: "Where do the children sit?", answer: "In a circle on the rug", type: "open" },
+        { question: "What do the children wear on their shirts?", answer: "Their name badges with stickers", type: "open" },
+      ],
+      vocabularySpotlight: [
+        { word: "Hello (greeting)", meaning: "A friendly word we say when we see someone" },
+        { word: "Friend (noun)", meaning: "Someone we play and share with at preschool" },
+        { word: "Name (noun)", meaning: "What people call you (e.g., Sofia, Mateo)" },
+      ],
+    },
+    speaking: {
+      scenarioContext: "Two preschool friends meet on the playground rug and exchange greetings with puppet props.",
+      lines: [
+        { speaker: "Friend 1", text: "Hello! My name is Sofia.", audioHint: "Cheerful greeting with wave" },
+        { speaker: "Friend 2", text: "Hi Sofia! I am Mateo.", audioHint: "Smiling response" },
+        { speaker: "Friend 1", text: "Nice to meet you, Mateo!", audioHint: "Gentle high five" },
+        { speaker: "Friend 2", text: "Let's play with blocks!", audioHint: "Happy invitation" },
+      ],
+      phonemeDrill: {
+        sound: "/h/ in 'hello' and /f/ in 'friend'",
+        words: ["hello", "hi", "hand", "friend", "fun"],
+        minimalPair: "Soft breath /h/ vs lip-teeth friction /f/",
+      },
+    },
+    writing: {
+      prompt: "Decorate your personal Friendship Name Badge with colored stickers and trace your first initial.",
+      writingModel: "Badge: [PHOTO] - Hello, My Name is SOFIA! ⭐",
+      sentenceStarters: [
+        "Hello, I am...",
+        "My favorite color is...",
+        "I like to play with...",
+      ],
+      graphicOrganizerType: "Name Badge Shape Card with Tactile Borders",
+    },
+    project: {
+      title: "My Name Tag Badge & Friendship Welcome Circle",
+      steps: [
+        "Step 1: Choose your favorite color cardstock badge shape (star, circle, heart).",
+        "Step 2: Paste your smiling photo or self-portrait drawing in the center.",
+        "Step 3: Decorate the borders with tactile foam stickers and trace your name initial.",
+        "Step 4: Stand proudly in the Friendship Circle, wave to classmates, and announce: 'Hello! I am [Name]!'",
+      ],
+      mediationPhrases: [
+        "'Look at my badge!'",
+        "'My name is [Name]!'",
+        "'High five, friend!'",
+      ],
+      rubricCriteria: [
+        { criterion: "Greeting & Name Clarity", level5: "Confidently says 'Hello, I am [Name]' with loud, cheerful voice.", level3: "States name with teacher prompting or whisper.", level1: "Smiles or points to badge with gesture support." },
+        { criterion: "Friendly Gestures (Mediation)", level5: "Enthusiastically waves and smiles during circle showcase.", level3: "Uses a slight hand wave with teacher modeling.", level1: "Observes peers quietly." },
+        { criterion: "Badge Craftsmanship", level5: "Badge is colorful, neatly decorated, and student's photo/name is clearly featured.", level3: "Badge is decorated with basic shapes.", level1: "Badge completed with 1:1 adult assistance." },
+      ],
+    },
+  },
+
+  // Kindergarten K_S1: Kindergarten Welcome & Feelings
+  "kinder-K_S1": {
+    scenarioId: "K_S1",
+    grade: "kinder",
+    scenarioName: "Kindergarten Welcome & Feelings",
+    theme: "Hello Again, Friends!",
+    listening: {
+      title: "Audio Track K.1: The Morning Feelings Check-In",
+      speakers: ["Teacher Carlos", "Camila", "Diego"],
+      lines: [
+        { speaker: "Teacher Carlos", text: "Good morning kindergarteners! How do you feel today?" },
+        { speaker: "Camila", text: "Good morning Teacher Carlos! I am so excited to be at school!" },
+        { speaker: "Diego", text: "I was a little sleepy this morning, but now I am happy!" },
+        { speaker: "Teacher Carlos", text: "Wonderful! Let's spin our Classroom Feelings Wheel!" },
+      ],
+      questions: [
+        { question: "How does Camila feel today?", answer: "Excited", options: ["Excited", "Sad", "Angry"] },
+        { question: "How does Diego feel now?", answer: "Happy", options: ["Sleepy", "Happy", "Hungry"] },
+        { question: "What classroom tool will they spin?", answer: "Feelings Wheel", options: ["Clock", "Feelings Wheel", "Globe"] },
+      ],
+      tprActions: [
+        "Reach arms to the sky and jump for 'Excited!'",
+        "Place both hands over heart and take a deep breath for 'Calm'",
+        "Smile big and flash two thumbs up for 'Happy!'",
+      ],
+    },
+    reading: {
+      title: "Illustrated Story: Leo the Lion's First Day",
+      storyText: "Leo the Lion arrives at kindergarten. His backpack is shiny blue. At first, Leo feels shy. His teacher smiles and gives him a welcome sticker. Leo sees blocks and paints. He meets Mia the monkey. Leo smiles and says: 'I am happy now!'",
+      comprehensionQuestions: [
+        { question: "What color is Leo's backpack?", answer: "Shiny blue", type: "open" },
+        { question: "How did Leo feel at first?", answer: "Shy", type: "open" },
+        { question: "How does Leo feel after meeting Mia?", answer: "Happy", type: "open" },
+      ],
+      vocabularySpotlight: [
+        { word: "Happy (adj.)", meaning: "Feeling joyful and smiling bright" },
+        { word: "Excited (adj.)", meaning: "Full of energy and eager to play and learn" },
+        { word: "Calm (adj.)", meaning: "Feeling peaceful and relaxed in our classroom" },
+      ],
+    },
+    speaking: {
+      scenarioContext: "Two kindergarten students use the Feelings Wheel to share their mood during morning check-in.",
+      lines: [
+        { speaker: "Student 1", text: "Good morning! How are you today?", audioHint: "Friendly inquiry" },
+        { speaker: "Student 2", text: "I am happy and excited! How are you?", audioHint: "Joyful smile" },
+        { speaker: "Student 1", text: "I am calm and ready to learn.", audioHint: "Relaxed tone" },
+        { speaker: "Student 2", text: "Let's be great helpers today!", audioHint: "Team fist bump" },
+      ],
+      phonemeDrill: {
+        sound: "/h/ in 'happy' and /s/ in 'sad'",
+        words: ["happy", "hello", "help", "sad", "smile", "school"],
+        minimalPair: "Aspirated /h/ vs unvoiced sibilant /s/",
+      },
+    },
+    writing: {
+      prompt: "Draw your face on the Feelings Wheel and circle the emotion word that matches how you feel today.",
+      writingModel: "My Kindergarten Feeling: I am HAPPY today! [DRAWING: Big Smile 😊]",
+      sentenceStarters: [
+        "Today I feel...",
+        "I am ready to...",
+        "My smile is...",
+      ],
+      graphicOrganizerType: "4-Quadrant Emotion Face Mat (Happy, Excited, Calm, Sleepy)",
+    },
+    project: {
+      title: "Feelings Wheel Chart & Kindergarten Welcome Banner",
+      steps: [
+        "Step 1: Color each quadrant of your Feelings Wheel (Yellow = Excited, Green = Happy, Blue = Calm).",
+        "Step 2: Draw expressive eyes and smiles on each quadrant.",
+        "Step 3: Attach a colorful clothespin with your name and photo.",
+        "Step 4: Spin the wheel and present to your partner: 'I am happy because school is fun!'",
+      ],
+      mediationPhrases: [
+        "'Are you okay, friend?'",
+        "'Look, I am happy!'",
+        "'I can help you!'",
+      ],
+      rubricCriteria: [
+        { criterion: "Emotion Expression", level5: "Expresses feelings clearly using 'I am [happy/excited/calm]' with accurate pronunciation.", level3: "Identifies feeling with single-word response ('happy').", level1: "Points to emotion emoji with nonverbal gesture." },
+        { criterion: "Social Interaction & Empathy", level5: "Asks partner 'How are you?' and responds with friendly posture.", level3: "Answers when asked with prompting.", level1: "Observes partner interaction." },
+        { criterion: "Wheel Presentation", level5: "Neatly moves clothespin to correct quadrant and shares reason.", level3: "Presents wheel with teacher help.", level1: "Holds up wheel for display." },
+      ],
+    },
+  },
+
   // 5th Grade S1: Following Instructions at School
   "5th-S1": {
     scenarioId: "S1",
@@ -406,12 +577,189 @@ export function getScenarioMaterials(
     return detailedLessonDatabase[key];
   }
 
-  // Dynamic fallback generator with rich contextual data for any scenario (official S2, S4, S5, S6, S8 or custom)
-  const vocabItems = scenario.vocabulario.split(", ").map((v) => v.trim());
+  // Dynamic fallback generator calibrated by developmental grade band (Pre-K to 6th)
+  const vocabItems = scenario.vocabulario.split(",").map((v) => v.trim()).filter(Boolean);
   const v1 = vocabItems[0] || "materials";
   const v2 = vocabItems[1] || "project";
   const v3 = vocabItems[2] || "action";
   const v4 = vocabItems[3] || "team";
+  const shortGrammar = scenario.gramatica.split(",")[0].trim();
+  const shortProject = scenario.proyecto.split("-")[0].trim();
+
+  const isPreschool = grade === "pre-k" || grade === "kinder";
+  const isEarly = grade === "1st" || grade === "2nd";
+  const isMid = grade === "3rd" || grade === "4th";
+
+  if (isPreschool) {
+    return {
+      scenarioId: scenario.id,
+      grade,
+      scenarioName: scenario.nombre,
+      theme: themeName,
+      listening: {
+        title: `Audio Chant ${scenario.id}.1: Play & Point — ${themeName}`,
+        speakers: ["Teacher", "Puppet Friend", "Children"],
+        lines: [
+          { speaker: "Teacher", text: `Hello, friends! Look at "${themeName}"! Ready?` },
+          { speaker: "Puppet Friend", text: `Show me ${v1}! Point to ${v2}!` },
+          { speaker: "Children", text: `${v1}! ${v2}! Yay!` },
+          { speaker: "Teacher", text: `Clap for ${v3}! Smile and say ${v4}!` },
+        ],
+        questions: [
+          { question: `Point to the picture of ${v1}`, answer: v1, options: [v1, v2, v3] },
+          { question: `Act out or point to ${v2}`, answer: v2, options: [v1, v2, v4] },
+          { question: `Wave and echo: ${v3}!`, answer: v3, options: [v3, v1, v2] },
+        ],
+        tprActions: [
+          `Show big card of "${v1}" and invite learners to point and jump once`,
+          `Mime a happy action or gesture for "${v2}" while echoing the word`,
+          `Clap hands softly and smile together on "${v3}" and "${v4}"`,
+        ],
+      },
+      reading: {
+        title: `Picture Walk: ${themeName}`,
+        storyText: `Look at the big picture card! We see ${v1} and ${v2}. Our friendly puppet points to ${v3} and smiles. We clap our hands and say: "${v1}! ${v2}!"`,
+        comprehensionQuestions: [
+          { question: `Point to ${v1} in the big picture.`, answer: v1, type: "open" },
+          { question: `Show a happy gesture for ${v2}.`, answer: v2, type: "open" },
+          { question: `Echo the magic word: ${v3}!`, answer: v3, type: "open" },
+        ],
+        vocabularySpotlight: [
+          { word: v1, meaning: `Picture word we point to and say in "${themeName}"` },
+          { word: v2, meaning: `Key object/action in our playful story` },
+          { word: v3, meaning: `Gesture word we act out together` },
+        ],
+      },
+      speaking: {
+        scenarioContext: `Playful puppet turn-taking circle using big picture cards of ${v1} and ${v2} (1–2 word oral echo).`,
+        lines: [
+          { speaker: "Teacher / Puppet", text: `Hello! What is this? (${v1})`, audioHint: "Slow, cheerful voice with big card" },
+          { speaker: "Child", text: `${v1}!`, audioHint: "Pointing + happy echo" },
+          { speaker: "Teacher / Puppet", text: `Show me ${v2}!`, audioHint: "Friendly gesture prompt" },
+          { speaker: "Child", text: `${v2}!`, audioHint: "Gesture + high-five" },
+        ],
+        phonemeDrill: {
+          sound: scenario.pronunciacion,
+          words: [v1, v2, v3, v4].filter(Boolean),
+          minimalPair: `Playful mouth/sound imitation: ${scenario.pronunciacion}`,
+        },
+      },
+      writing: {
+        prompt: `Draw, color, or paste stickers for "${themeName}" (choose ${v1} or ${v2}) and name your picture aloud! (No independent writing or spelling required.)`,
+        writingModel: `Picture Badge: [DRAWING OF ${v1.toUpperCase()}]  •  Oral share: "${v1}!"`,
+        sentenceStarters: [
+          `Point & say: "${v1}!"`,
+          `Show & smile: "${v2}!"`,
+        ],
+        graphicOrganizerType: "Big Drawing Frame & Sticker Mat (Pre-Literacy)",
+      },
+      project: {
+        title: shortProject,
+        steps: [
+          `Step 1: Look at big picture cards of ${v1} and ${v2} and practice pointing with a smile.`,
+          `Step 2: Draw, color, or glue textures for your favorite "${themeName}" item.`,
+          `Step 3: Practice your helper gesture with a buddy (show the picture and act it out).`,
+          `Step 4: Stand in the circle, hold up your artwork, and proudly say "${v1}!" or "${v2}!".`,
+        ],
+        mediationPhrases: [
+          `"Look! (${v1})"` ,
+          `"Point here!"`,
+          `"Copy me!" (with gesture)`,
+        ],
+        rubricCriteria: [
+          { criterion: "Oral Echo & Vocabulary", level5: `Happily says ${v1}/${v2} clearly with gesture.`, level3: "Echoes 1 word with teacher prompt.", level1: "Points or smiles toward matching picture." },
+          { criterion: "Listening & TPR Participation", level5: "Follows song/gesture cues enthusiastically.", level3: "Joins gestures with buddy modeling.", level1: "Observes calmly and participates with support." },
+          { criterion: "Helper Gestures & Art Effort", level5: "Shows artwork and shares friendly gesture.", level3: "Holds up artwork during circle.", level1: "Completes art with 1:1 adult guidance." },
+        ],
+      },
+    };
+  }
+
+  if (isEarly) {
+    return {
+      scenarioId: scenario.id,
+      grade,
+      scenarioName: scenario.nombre,
+      theme: themeName,
+      listening: {
+        title: `Audio Track ${scenario.id}.1: Short Dialogue — ${themeName}`,
+        speakers: ["Teacher", "Mia", "Leo"],
+        lines: [
+          { speaker: "Teacher", text: `Good morning! Today we see "${themeName}".` },
+          { speaker: "Mia", text: `Look! I see ${v1}!` },
+          { speaker: "Leo", text: `And I see ${v2} and ${v3}!` },
+          { speaker: "Teacher", text: `Great job! Point to ${v1} and say it together!` },
+        ],
+        questions: [
+          { question: `Which word does Mia see?`, answer: v1, options: [v1, "banana", "bus"] },
+          { question: `Which words does Leo name?`, answer: `${v2} and ${v3}`, options: [`${v2} and ${v3}`, "cat and dog", "red and blue"] },
+          { question: `What is today's fun topic?`, answer: themeName, options: [themeName, "Nap time", "Math test"] },
+        ],
+        tprActions: [
+          `Point to the picture card of "${v1}" and repeat twice`,
+          `Make a simple action gesture for "${v2}"`,
+          `Give a buddy a thumbs up when you hear "${v3}"`,
+        ],
+      },
+      reading: {
+        title: `Mini-Story: ${themeName}`,
+        storyText: `Look at our class! Today we talk about ${themeName}. We see ${v1} and ${v2}. We practice ${v3} with a friend. We smile and share our ${shortProject}!`,
+        comprehensionQuestions: [
+          { question: `Circle the word we see first: ${v1} or ${v4}?`, answer: v1, type: "mc", options: [v1, v4] },
+          { question: `Who do we practice ${v3} with?`, answer: "A friend", type: "mc", options: ["A friend", "A dragon", "A robot"] },
+          { question: `Draw or name one word from the story.`, answer: `${v1} / ${v2}`, type: "open" },
+        ],
+        vocabularySpotlight: [
+          { word: v1, meaning: `Key picture word for "${themeName}"` },
+          { word: v2, meaning: `Helpful word in our mini-story` },
+          { word: v3, meaning: `Word we use with our partner` },
+        ],
+      },
+      speaking: {
+        scenarioContext: `Two buddies point to picture cards and exchange 2 short modeled turns about "${themeName}".`,
+        lines: [
+          { speaker: "Partner A", text: `Hello! Look at ${v1}.`, audioHint: "Point to picture card" },
+          { speaker: "Partner B", text: `Nice! I like ${v2}.`, audioHint: "Smiling echo" },
+          { speaker: "Partner A", text: `Let's practice ${v3}!`, audioHint: "Friendly gesture" },
+          { speaker: "Partner B", text: `Yes! Good job!`, audioHint: "Thumbs up" },
+        ],
+        phonemeDrill: {
+          sound: scenario.pronunciacion,
+          words: [v1, v2, v3, v4].filter(Boolean),
+          minimalPair: `Sound focus: ${scenario.pronunciacion}`,
+        },
+      },
+      writing: {
+        prompt: `Draw "${themeName}" and use the Word Bank to label 2 pictures or finish 2 short sentence frames (no paragraph needed).`,
+        writingModel: `Picture Label: ${v1}  •  Frame: I see ${v1} and ${v2}.`,
+        sentenceStarters: [
+          `I see _____________.`,
+          `Look at _____________.`,
+          `My favorite is _____________.`,
+        ],
+        graphicOrganizerType: "Word Bank + Picture Labeling & 2 Short Frames",
+      },
+      project: {
+        title: shortProject,
+        steps: [
+          `Step 1: Look at your picture cards (${v1}, ${v2}, ${v3}) and say each word aloud.`,
+          `Step 2: Draw and color your "${themeName}" mini-card neatly.`,
+          `Step 3: Copy 2 labels from the Word Bank next to your pictures.`,
+          `Step 4: Share with a buddy by pointing, showing your card, and saying 1–2 short phrases.`,
+        ],
+        mediationPhrases: [
+          `"Look at my picture: ${v1}."`,
+          `"Point here!"`,
+          `"This is ${v2}."`,
+        ],
+        rubricCriteria: [
+          { criterion: "Key Words & Short Frames", level5: `Names and labels 3+ words (${v1}, ${v2}, ${v3}) clearly.`, level3: "Names/labels 2 words with Word Bank help.", level1: "Points or copies 1 word with teacher support." },
+          { criterion: "Speaking & Gestures", level5: "Completes 2 short partner turns with clear voice.", level3: "Echoes 1 turn with gentle prompt.", level1: "Uses pointing/gestures to participate." },
+          { criterion: "Visual Helper (Mediation)", level5: "Points to drawing and uses friendly gestures to help buddy.", level3: "Holds up card during sharing.", level1: "Shares with 1:1 teacher assistance." },
+        ],
+      },
+    };
+  }
 
   return {
     scenarioId: scenario.id,
@@ -424,28 +772,30 @@ export function getScenarioMaterials(
       lines: [
         { speaker: "Teacher", text: `Good morning class! Today we are exploring "${themeName}".` },
         { speaker: "Student Alex", text: `Teacher, how do we use our target words (${v1}, ${v2}) today?` },
-        { speaker: "Teacher", text: `Great question! We will practice ${scenario.gramatica.split(',')[0]} and focus on ${scenario.funciones}.` },
+        { speaker: "Teacher", text: `Great question! We will practice ${shortGrammar} and focus on ${scenario.funciones}.` },
         { speaker: "Student Maria", text: `I understand! We can also practice saying ${v3} and ${v4} with our partners.` },
         { speaker: "Teacher", text: `Exactly! Listen carefully to the pronunciation: ${scenario.pronunciacion}. Let's begin!` },
       ],
       questions: [
         { question: `What is the main topic of today's lesson?`, answer: themeName, options: [themeName, "Math homework", "Recess games"] },
-        { question: `Which target structure does the teacher highlight?`, answer: scenario.gramatica.split(',')[0], options: [scenario.gramatica.split(',')[0], "Past perfect continuous", "French alphabet"] },
-        { question: `What project are the students preparing for?`, answer: scenario.proyecto.split('-')[0].trim(), options: [scenario.proyecto.split('-')[0].trim(), "Cooking competition", "Sports marathon"] },
+        { question: `Which target structure does the teacher highlight?`, answer: shortGrammar, options: [shortGrammar, "Past perfect continuous", "French alphabet"] },
+        { question: `What project are the students preparing for?`, answer: shortProject, options: [shortProject, "Cooking competition", "Sports marathon"] },
       ],
       tprActions: [
         `Gesture 1: Point to visual flashcard of ${v1} and repeat with emphasis`,
-        `Gesture 2: Mime the action verb for ${v3} with two hands`,
+        `Gesture 2: Mime the action or clue for ${v3} with two hands`,
         `Gesture 3: Thumbs up partner check for ${v4}`,
       ],
     },
     reading: {
       title: `Learning in Action: ${themeName}`,
-      storyText: `At our school in Panama, 5th and 6th grade students are actively working on their unit: "${scenario.nombre}". During class, students investigate how ${scenario.funciones} helps them communicate effectively with friends, family, and teachers. They learn that using target vocabulary like ${v1}, ${v2}, and ${v3} makes their ideas clear and organized. Together in small collaborative teams, they prepare an authentic culminating project: ${scenario.proyecto}. This engaging project builds critical thinking, communication, and real-world English skills.`,
+      storyText: isMid
+        ? `At our school in Panama, our class explores "${scenario.nombre}". Today we focus on "${themeName}". We use helpful words like ${v1}, ${v2}, and ${v3} to share ideas clearly with friends. Together we prepare our ${shortProject}!`
+        : `At our school in Panama, students are actively working on their unit: "${scenario.nombre}". During class, students investigate how ${scenario.funciones} helps them communicate effectively with friends, family, and teachers. They learn that using target vocabulary like ${v1}, ${v2}, and ${v3} makes their ideas clear and organized. Together in small collaborative teams, they prepare an authentic culminating project: ${scenario.proyecto}. This engaging project builds critical thinking, communication, and real-world English skills.`,
       comprehensionQuestions: [
         { question: `What is the primary unit topic explored by the students?`, answer: scenario.nombre, type: "open" },
-        { question: `Why is learning target vocabulary beneficial for students?`, answer: "It makes their ideas clear, organized, and effective.", type: "open" },
-        { question: `What culminating project will the students present?`, answer: scenario.proyecto, type: "open" },
+        { question: `Which vocabulary words help explain "${themeName}"?`, answer: `${v1}, ${v2}, and ${v3}`, type: "open" },
+        { question: `What culminating project will the students present?`, answer: shortProject, type: "open" },
       ],
       vocabularySpotlight: [
         { word: `${v1} (n./v.)`, meaning: `Core target term relating to ${scenario.nombre}` },
@@ -454,12 +804,12 @@ export function getScenarioMaterials(
       ],
     },
     speaking: {
-      scenarioContext: `Two students practice an interactive dialogue applying ${scenario.gramatica.split(',')[0]}.`,
+      scenarioContext: `Two students practice an interactive dialogue applying ${shortGrammar}.`,
       lines: [
         { speaker: "Student A", text: `Hello! Let's practice our English conversation about ${themeName}.`, audioHint: "Friendly greeting" },
-        { speaker: "Student B", text: `Sure! Can you explain how to use ${v1} and ${v2}?`, audioHint: "Inquiring tone" },
-        { speaker: "Student A", text: `Yes! We use ${scenario.gramatica.split(',')[0]} to express ${scenario.funciones}.`, audioHint: "Clear explanation" },
-        { speaker: "Student B", text: `Awesome! Let's rehearse our presentation for the ${scenario.proyecto.split('-')[0].trim()}.`, audioHint: "Collaborative closing" },
+        { speaker: "Student B", text: `Sure! How do we use ${v1} and ${v2}?`, audioHint: "Inquiring tone" },
+        { speaker: "Student A", text: `We use ${shortGrammar} to express ${scenario.funciones}.`, audioHint: "Clear explanation" },
+        { speaker: "Student B", text: `Great! Let's rehearse our ${shortProject}.`, audioHint: "Collaborative closing" },
       ],
       phonemeDrill: {
         sound: scenario.pronunciacion,
@@ -468,33 +818,45 @@ export function getScenarioMaterials(
       },
     },
     writing: {
-      prompt: `Write a short 4-5 sentence paragraph about "${themeName}" using your unit vocabulary and grammar structures.`,
-      writingModel: `Title: Our Class Guide to ${themeName}\nIn our English class, we learn about ${scenario.nombre}.\nFirst, we use ${v1} and ${v2} to explain our ideas.\nNext, we practice ${scenario.funciones} with our classmates.\nFinally, we complete our project: ${scenario.proyecto.split('-')[0].trim()}.\nThis helps us become confident English communicators in Panama.`,
-      sentenceStarters: [
-        `In our community / school, we...`,
-        `First, it is important to [action with ${v1}]...`,
-        `Next, we can use [${v2}] because...`,
-        `Finally, our goal is to [${v3}]...`,
-      ],
-      graphicOrganizerType: "Concept Web & Structured 4-Sentence Writing Frame",
+      prompt: isMid
+        ? `Write 2–3 simple guided sentences about "${themeName}" using the Word Bank and sentence frames.`
+        : `Write a short 4–5 sentence paragraph about "${themeName}" using your unit vocabulary and grammar structures.`,
+      writingModel: isMid
+        ? `In class, we learn about ${themeName}.\nWe use ${v1} and ${v2} with our friends.\nOur project is ${shortProject}.`
+        : `Title: Our Class Guide to ${themeName}\nIn our English class, we learn about ${scenario.nombre}.\nFirst, we use ${v1} and ${v2} to explain our ideas.\nNext, we practice ${scenario.funciones} with our classmates.\nFinally, we complete our project: ${shortProject}.\nThis helps us become confident English communicators in Panama.`,
+      sentenceStarters: isMid
+        ? [
+            `Today we learn about ${themeName}...`,
+            `We use ${v1} and ${v2} to...`,
+            `Our project is...`,
+          ]
+        : [
+            `In our community / school, we...`,
+            `First, it is important to [action with ${v1}]...`,
+            `Next, we can use [${v2}] because...`,
+            `Finally, our goal is to [${v3}]...`,
+          ],
+      graphicOrganizerType: isMid
+        ? "Visual Word Bank & 3-Sentence Frame"
+        : "Concept Web & Structured 4-Sentence Writing Frame",
     },
     project: {
       title: scenario.proyecto,
       steps: [
-        `Step 1: Form a collaborative team of 2-3 students and review unit vocabulary (${v1}, ${v2}).`,
-        `Step 2: Plan your project layout using sentence frames and target grammar (${scenario.gramatica.split(',')[0]}).`,
+        `Step 1: Form a collaborative team of 2–3 students and review unit vocabulary (${v1}, ${v2}).`,
+        `Step 2: Plan your project layout using sentence frames and target grammar (${shortGrammar}).`,
         `Step 3: Create visual illustrations, diagrams, or role-play props for ${themeName}.`,
-        `Step 4: Present your project to the class applying mediation strategies (visual cues, gestures, paraphrasing).`,
+        `Step 4: Present your project to the class applying English mediation strategies (visual cues, gestures, simple paraphrasing—not Spanish translation).`,
       ],
       mediationPhrases: [
-        `"Let me point to this drawing to explain what ${v1} means."`,
-        `"In simple words, this project helps us understand ${themeName}."`,
-        `"Do you have a question about our ${scenario.proyecto.split('-')[0].trim()}?"`,
+        `"Let me point to this drawing to show what ${v1} means."`,
+        `"In simple words, this part shows ${themeName}."`,
+        `"Do you have a question about our ${shortProject}?"`,
       ],
       rubricCriteria: [
-        { criterion: "Target Grammar & Function", level5: `Masterfully uses ${scenario.gramatica.split(',')[0]} and expresses ${scenario.funciones} with 90%+ accuracy.`, level3: `Applies grammar and functions with minor inaccuracies.`, level1: `Limited grammar accuracy.` },
-        { criterion: "Vocabulary & Pronunciation", level5: `Accurately pronounces target phonemes (${scenario.pronunciacion}) and integrates 5+ unit terms.`, level3: `Uses 3-4 unit terms with intelligible pronunciation.`, level1: `Difficulty with phonemes and vocabulary.` },
-        { criterion: "21st-Century Mediation", level5: "Actively uses gestures, visual aids, and paraphrasing to help peers understand.", level3: "Uses some visual support during presentation.", level1: "Presents with no visual or mediation support." },
+        { criterion: "Target Grammar & Function", level5: `Accurately uses ${shortGrammar} and expresses ${scenario.funciones}.`, level3: "Applies grammar and functions with minor inaccuracies.", level1: "Needs teacher modeling to produce target structure." },
+        { criterion: "Vocabulary & Pronunciation", level5: `Clearly pronounces (${scenario.pronunciacion}) and integrates 4+ unit terms.`, level3: "Uses 2–3 unit terms with intelligible pronunciation.", level1: "Needs visual/audio cues to recall key terms." },
+        { criterion: "21st-Century Mediation", level5: "Actively uses gestures, visual aids, and simple English paraphrasing to help peers understand.", level3: "Uses some visual support during presentation.", level1: "Needs prompting to add visual/gesture cues." },
       ],
     },
   };
